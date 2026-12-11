@@ -20,7 +20,7 @@ const SELLER_DAZZURO = {
 const SELLER_HOMESWEET = {
   ...SELLER_DAZZURO,
   name: 'Home Sweet',
-  email: 'direction@home-sweet.be',
+  email: 'contact@home-sweet.be',
   site: 'home-sweet.be',
 }
 
