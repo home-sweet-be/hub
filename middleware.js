@@ -1,4 +1,5 @@
 import { next } from '@vercel/functions'
+import { handleCompte, isCompteRoute } from './edge/compte.js'
 
 // Vercel Routing Middleware — tourne AVANT les fonctions api/*.js, sur une
 // couche à part qui ne compte pas dans la limite de 12 fonctions Hobby.
@@ -75,14 +76,17 @@ export default async function middleware(request) {
   // un seul numéro de commande, et une clé signée `k` que receptions.js
   // vérifie (HMAC du numéro avec le métachamp boutique hub.facture_cle).
   // Sans `k`, la requête passe par la vérification du token du hub.
+  // Compte client HomeSweet (lien magique) : routes servies ici même.
+  if (isCompteRoute(pathname)) return handleCompte(request)
+
   if (pathname === '/api/shopify/receptions') {
     const q = url.searchParams.get('q') || ''
     const k = url.searchParams.get('k') || ''
     const store = (url.searchParams.get('store') || 'dazzuro').toLowerCase()
     if (
-      /^name:#?\d{1,10}$/.test(q) &&
+      /^name:#?[A-Za-z]{0,4}\d{1,10}$/.test(q) &&
       /^[0-9a-f]{64}$/.test(k) &&
-      store === 'dazzuro'
+      (store === 'dazzuro' || store === 'homesweet')
     ) {
       return next()
     }

@@ -95,12 +95,11 @@ const buildQuery = (withTx) => `
 // Clé des liens facture : métachamp boutique `hub.facture_cle` (Dazzuro),
 // lue aussi par le thème (filtre Liquid hmac_sha256) pour signer le lien.
 // Gardée en mémoire le temps de vie de l'instance.
-let factureKeyCache = null
+const factureKeyCache = {}
 
 async function getFactureKey(shop) {
-  if (factureKeyCache && Date.now() - factureKeyCache.at < 10 * 60 * 1000) {
-    return factureKeyCache.value
-  }
+  const c = factureKeyCache[shop.id]
+  if (c && Date.now() - c.at < 10 * 60 * 1000) return c.value
   const r = await fetch(
     `https://${shop.domain}/admin/api/${API_VERSION}/graphql.json`,
     {
@@ -118,18 +117,17 @@ async function getFactureKey(shop) {
   if (!r.ok) return null
   const data = await r.json()
   const value = data?.data?.shop?.metafield?.value || null
-  if (value) factureKeyCache = { value, at: Date.now() }
+  if (value) factureKeyCache[shop.id] = { value, at: Date.now() }
   return value
 }
 
 async function verifyFactureKey(shop, q, k) {
-  if (shop.id !== 'dazzuro') return false
-  const m = /^name:#?(\d{1,10})$/.exec(String(q || ''))
+  const m = /^name:#?([A-Za-z]{0,4}\d{1,10})$/.exec(String(q || ''))
   if (!m || !/^[0-9a-f]{64}$/.test(String(k || ''))) return false
   const secret = await getFactureKey(shop)
   if (!secret || secret.length < 32) return false
   const expected = createHmac('sha256', secret)
-    .update(`dazzuro:${m[1]}`)
+    .update(`${shop.id}:${m[1]}`)
     .digest('hex')
   return timingSafeEqual(Buffer.from(expected), Buffer.from(String(k)))
 }

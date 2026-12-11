@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
-import logo from '../assets/dazzuro.png'
+import logoDazzuro from '../assets/dazzuro.png'
+import logoHomesweet from '../assets/homesweet.png'
 
 const VAT_RATE = 0.21
 
 // Coordonnées légales de l'émetteur de la facture.
-const SELLER = {
+const SELLER_DAZZURO = {
   name: 'Dazzuro',
   legalName: 'SILK ROAD INVEST',
   address: ['54 Rue du Bon Pasteur Box A01', '1140 Evere', 'Belgique'],
@@ -13,6 +14,14 @@ const SELLER = {
   vat: 'BE1003835578',
   email: 'contact@dazzuro.com',
   site: 'dazzuro.com',
+}
+
+// Même société émettrice, enseigne Home Sweet.
+const SELLER_HOMESWEET = {
+  ...SELLER_DAZZURO,
+  name: 'Home Sweet',
+  email: 'direction@home-sweet.be',
+  site: 'home-sweet.be',
 }
 
 function formatMoney(amount, currency = 'EUR') {
@@ -38,6 +47,14 @@ export default function Facture() {
   // Personnalisation « à la volée » venant de /facturation (rien n'est stocké) :
   // adresse de facturation remplacée + texte libre sous l'adresse.
   const [searchParams] = useSearchParams()
+  // Boutique : ?store=homesweet, ou déduite du préfixe HS des commandes Home Sweet.
+  const store =
+    searchParams.get('store') === 'homesweet' ||
+    /^#?HS\d/i.test(String(orderName || ''))
+      ? 'homesweet'
+      : 'dazzuro'
+  const SELLER = store === 'homesweet' ? SELLER_HOMESWEET : SELLER_DAZZURO
+  const logo = store === 'homesweet' ? logoHomesweet : logoDazzuro
   const [order, setOrder] = useState(null)
   const [error, setError] = useState(null)
   const [downloading, setDownloading] = useState(false)
@@ -50,7 +67,8 @@ export default function Facture() {
     fetch(
       '/api/shopify/receptions?first=1&withTx=1&q=' +
         encodeURIComponent(`name:${name}`) +
-        (k ? '&k=' + encodeURIComponent(k) : '')
+        (k ? '&k=' + encodeURIComponent(k) : '') +
+        (store === 'homesweet' ? '&store=homesweet' : '')
     )
       .then(async (r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
@@ -62,7 +80,7 @@ export default function Facture() {
         setOrder(o)
       })
       .catch((e) => setError(e.message || String(e)))
-  }, [orderName, searchParams])
+  }, [orderName, searchParams, store])
 
   const computed = useMemo(() => {
     if (!order) return null
