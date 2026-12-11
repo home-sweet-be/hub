@@ -71,10 +71,21 @@ export default async function middleware(request) {
   const url = new URL(request.url)
   const { pathname } = url
 
-  // Lookup facture publique : un seul numéro de commande à la fois.
+  // Lookup facture publique (lien « Facture » du compte client Dazzuro) :
+  // un seul numéro de commande, et une clé signée `k` que receptions.js
+  // vérifie (HMAC du numéro avec le métachamp boutique hub.facture_cle).
+  // Sans `k`, la requête passe par la vérification du token du hub.
   if (pathname === '/api/shopify/receptions') {
     const q = url.searchParams.get('q') || ''
-    if (/^name:/.test(q)) return next()
+    const k = url.searchParams.get('k') || ''
+    const store = (url.searchParams.get('store') || 'dazzuro').toLowerCase()
+    if (
+      /^name:#?\d{1,10}$/.test(q) &&
+      /^[0-9a-f]{64}$/.test(k) &&
+      store === 'dazzuro'
+    ) {
+      return next()
+    }
   } else if (PUBLIC_API_PATHS.has(pathname)) {
     return next()
   }

@@ -46,9 +46,13 @@ export default function Facture() {
 
   useEffect(() => {
     const name = String(orderName || '').replace(/^#/, '')
+    // `k` : clé signée du lien envoyé depuis le compte client Dazzuro.
+    // Absente dans le hub interne (le token de session suffit).
+    const k = searchParams.get('k')
     fetch(
       '/api/shopify/receptions?first=1&withTx=1&q=' +
-        encodeURIComponent(`name:${name}`)
+        encodeURIComponent(`name:${name}`) +
+        (k ? '&k=' + encodeURIComponent(k) : '')
     )
       .then(async (r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
@@ -60,7 +64,7 @@ export default function Facture() {
         setOrder(o)
       })
       .catch((e) => setError(e.message || String(e)))
-  }, [orderName])
+  }, [orderName, searchParams])
 
   const computed = useMemo(() => {
     if (!order) return null

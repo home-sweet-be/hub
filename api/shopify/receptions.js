@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer'
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import { resolveStore } from '../_lib/store.js'
 const API_VERSION = process.env.SHOPIFY_API_VERSION || '2025-04'
 
@@ -90,6 +92,48 @@ const buildQuery = (withTx) => `
   }
 `
 
+// Clé des liens facture : métachamp boutique `hub.facture_cle` (Dazzuro),
+// lue aussi par le thème (filtre Liquid hmac_sha256) pour signer le lien.
+// Gardée en mémoire le temps de vie de l'instance.
+let factureKeyCache = null
+
+async function getFactureKey(shop) {
+  if (factureKeyCache && Date.now() - factureKeyCache.at < 10 * 60 * 1000) {
+    return factureKeyCache.value
+  }
+  const r = await fetch(
+    `https://${shop.domain}/admin/api/${API_VERSION}/graphql.json`,
+    {
+      method: 'POST',
+      headers: {
+        'X-Shopify-Access-Token': shop.token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        query:
+          '{ shop { metafield(namespace: "hub", key: "facture_cle") { value } } }',
+      }),
+    }
+  )
+  if (!r.ok) return null
+  const data = await r.json()
+  const value = data?.data?.shop?.metafield?.value || null
+  if (value) factureKeyCache = { value, at: Date.now() }
+  return value
+}
+
+async function verifyFactureKey(shop, q, k) {
+  if (shop.id !== 'dazzuro') return false
+  const m = /^name:#?(\d{1,10})$/.exec(String(q || ''))
+  if (!m || !/^[0-9a-f]{64}$/.test(String(k || ''))) return false
+  const secret = await getFactureKey(shop)
+  if (!secret || secret.length < 32) return false
+  const expected = createHmac('sha256', secret)
+    .update(`dazzuro:${m[1]}`)
+    .digest('hex')
+  return timingSafeEqual(Buffer.from(expected), Buffer.from(String(k)))
+}
+
 export default async function handler(req, res) {
   const shop = resolveStore(req)
   const domain = shop.domain
@@ -99,6 +143,15 @@ export default async function handler(req, res) {
     return res.status(500).json({
       error: 'Missing SHOPIFY_STORE_DOMAIN or SHOPIFY_ADMIN_TOKEN env vars',
     })
+  }
+
+  // Accès public par lien signé (facture depuis le compte client) : le
+  // middleware n'a laissé passer qu'un `name:NNNN` + `k` sur Dazzuro ; on
+  // vérifie ici la signature avant de lire quoi que ce soit.
+  if (req.query.k !== undefined) {
+    const ok = await verifyFactureKey(shop, req.query.q, req.query.k)
+    if (!ok) return res.status(403).json({ error: 'forbidden' })
+    req.query.first = '1'
   }
 
   const first = Math.min(Number(req.query.first) || 250, 250)
