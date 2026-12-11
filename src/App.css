@@ -7477,6 +7477,7 @@ a.semaine__order:hover {
   line-height: 1.5;
 }
 .facture__foot-thanks {
+  margin-left: auto;
   text-align: right;
   align-self: flex-end;
 }

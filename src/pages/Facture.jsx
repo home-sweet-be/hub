@@ -5,14 +5,12 @@ import logo from '../assets/dazzuro.png'
 const VAT_RATE = 0.21
 
 // Coordonnées légales de l'émetteur de la facture.
-// ⚠️ IBAN encore à compléter.
 const SELLER = {
   name: 'Dazzuro',
   legalName: 'SILK ROAD INVEST',
   address: ['54 Rue du Bon Pasteur Box A01', '1140 Evere', 'Belgique'],
   company: '1003.835.578',
   vat: 'BE1003835578',
-  iban: 'BE00 0000 0000 0000 0000',
   email: 'contact@dazzuro.com',
   site: 'dazzuro.com',
 }
@@ -359,11 +357,6 @@ export default function Facture() {
         )}
 
         <footer className="facture__foot">
-          <div>
-            <strong>Coordonnées de paiement</strong>
-            <br />
-            IBAN : {SELLER.iban}
-          </div>
           <div className="facture__foot-thanks">
             Merci pour votre confiance — {SELLER.name}
           </div>
