@@ -92,6 +92,19 @@ export default async function middleware(request) {
     }
   } else if (PUBLIC_API_PATHS.has(pathname)) {
     return next()
+  } else if (
+    pathname === '/api/notifications' &&
+    url.searchParams.get('vue') === 'nuanciers' &&
+    url.searchParams.get('run') === 'cron' &&
+    request.method === 'GET'
+  ) {
+    // Cron Vercel des rappels nuanciers. Avec CRON_SECRET posé sur Vercel,
+    // le cron envoie « Bearer <CRON_SECRET> » et on l'exige. Sans, on laisse
+    // passer : le passage est idempotent (chaque rappel n'est envoyé qu'une
+    // fois, à sa date) et ne renvoie que les n° de commande traités.
+    const cronSecret = process.env.CRON_SECRET
+    const auth = request.headers.get('authorization') || ''
+    if (!cronSecret || auth === `Bearer ${cronSecret}`) return next()
   }
 
   const secret = process.env.HUB_AUTH_SECRET

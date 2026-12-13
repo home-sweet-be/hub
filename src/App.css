@@ -7576,3 +7576,47 @@ a.semaine__order:hover {
 .store-tabs__tab.is-active .store-tabs__logo {
   opacity: 1;
 }
+
+/* ============================================================ */
+/*  Nuanciers page                                              */
+/* ============================================================ */
+.nuan__intro { margin: 0 0 16px; max-width: 820px; font-size: 13px; line-height: 1.55; color: #6b6b70; }
+.nuan__list { display: flex; flex-direction: column; gap: 12px; }
+.nuan-card { padding: 16px 18px 14px; background: #fff; border: 1px solid rgba(28, 28, 30, 0.08); border-radius: 14px; }
+.nuan-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.nuan-card__order { font-size: 14px; }
+.nuan-card__client { font-weight: 500; }
+.nuan-card__meta { color: #8a8a8e; font-size: 12px; }
+.nuan-card__caution { margin-left: auto; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+.nuan-frise { position: relative; margin: 22px 6px 6px; }
+.nuan-frise__track { position: relative; height: 6px; border-radius: 3px; background: rgba(28, 28, 30, 0.08); }
+.nuan-frise__zone { position: absolute; top: 0; bottom: 0; background: rgba(176, 124, 0, 0.16); }
+.nuan-frise__fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 3px; background: #1c1a17; opacity: 0.75; }
+.nuan-frise.is-late .nuan-frise__fill { background: #b3261e; }
+.nuan-frise__dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; border: 2px solid rgba(28, 28, 30, 0.3); }
+.nuan-frise__dot.is-done { background: #1c1a17; border-color: #1c1a17; }
+.nuan-frise__dot.is-rappel { border-color: #8a5d00; }
+.nuan-frise__dot.is-mail { background: #8a5d00; border-color: #8a5d00; }
+.nuan-frise__dot.is-missed { border-style: dashed; }
+.nuan-frise__today { position: absolute; top: -8px; width: 2px; height: 22px; margin-left: -1px; background: #0a84ff; border-radius: 1px; }
+.nuan-frise__labels { position: relative; height: 30px; margin-top: 8px; font-size: 11px; color: #6b6b70; }
+.nuan-frise__labels span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+.nuan-frise__labels span:first-child { transform: none; }
+.nuan-frise__labels span:nth-child(2) { top: 14px; }
+.nuan-frise__labels span.is-end { font-weight: 600; color: #1c1a17; transform: translateX(-70%); }
+
+.nuan-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; }
+.nuan-card__info { flex: 1 1 260px; font-size: 12px; color: #6b6b70; }
+.nuan-card__actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.nuan-btn { padding: 6px 12px; border: 1px solid rgba(28, 28, 30, 0.14); border-radius: 8px; background: #fff; font-size: 12px; font-weight: 500; color: #1c1a17; cursor: pointer; }
+.nuan-btn:hover:not(:disabled) { border-color: rgba(28, 28, 30, 0.35); }
+.nuan-btn:disabled { opacity: 0.45; cursor: default; }
+.nuan-btn--ok { background: rgba(28, 93, 58, 0.1); border-color: rgba(28, 93, 58, 0.25); color: #1c5d3a; }
+.nuan-btn--danger { color: #b3261e; border-color: rgba(179, 38, 30, 0.25); }
+.nuan-btn--ghost { border-color: transparent; color: #6b6b70; }
+
+@media (max-width: 640px) {
+  .nuan-card__caution { margin-left: 0; }
+  .nuan-frise__labels span:nth-child(3) { display: none; }
+}

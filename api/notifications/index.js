@@ -16,6 +16,8 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
+import { resolveStore } from '../_lib/store.js'
+import { listNuanciers, runCron, sendRappel, setStatut } from '../_lib/nuanciers.js'
 
 const SHOPIFY_API_VERSION = process.env.SHOPIFY_API_VERSION || '2025-04'
 const ZONE_TAG_PATTERN = /^(BE|FR|LU|NL|DE|LIV)(-|$)/i
@@ -371,7 +373,51 @@ async function handleResend(req, res) {
 
 // ── Router ─────────────────────────────────────────────────────────────────
 
+// ── Nuanciers (?vue=nuanciers) ─────────────────────────────────────────────
+// GET              → liste + frise de chaque nuancier prêté
+// GET  &run=cron   → passage quotidien des rappels (cron Vercel, vercel.json)
+// POST {action:'rappel', orderId, n?} → envoie un rappel maintenant
+// POST {action:'statut', orderId, statut} → retourne | livreur | retenue | null
+
+async function handleNuanciers(req, res) {
+  const store = resolveStore(req)
+  if (!store.domain || !store.token) return res.status(500).json({ error: 'Missing Shopify env vars' })
+  try {
+    if (req.method === 'GET' && req.query?.run === 'cron') {
+      const report = await runCron(store, { dryRun: req.query?.dry === '1' })
+      console.log('[nuanciers-cron]', JSON.stringify(report))
+      return res.status(200).json({ ok: true, sent: report })
+    }
+    if (req.method === 'GET') {
+      const rows = await listNuanciers(store)
+      return res.status(200).json({ rows })
+    }
+    if (req.method === 'POST') {
+      const body = await readJsonBody(req)
+      if (body.action === 'statut') {
+        await setStatut(store, body.orderId, body.statut || null)
+        return res.status(200).json({ ok: true })
+      }
+      if (body.action === 'rappel') {
+        const rows = await listNuanciers(store)
+        const row = rows.find((r) => r.id === body.orderId)
+        if (!row) return res.status(404).json({ error: 'Commande introuvable' })
+        const n = Number(body.n) || Math.min(row.rappels.length + 1, 4)
+        const sent = await sendRappel(store, row, n)
+        return res.status(200).json({ ok: true, ...sent })
+      }
+      return res.status(400).json({ error: 'Action inconnue' })
+    }
+    res.setHeader('Allow', 'GET, POST')
+    return res.status(405).json({ error: 'Method not allowed' })
+  } catch (e) {
+    console.error('[nuanciers]', e)
+    return res.status(500).json({ error: e.message || String(e) })
+  }
+}
+
 export default async function handler(req, res) {
+  if (req.query?.vue === 'nuanciers') return handleNuanciers(req, res)
   if (req.method === 'GET') return handleOverview(req, res)
   if (req.method === 'POST') return handleResend(req, res)
   res.setHeader('Allow', 'GET, POST')

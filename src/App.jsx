@@ -28,6 +28,7 @@ import Rentabilite from './pages/Rentabilite'
 import PlanificationLivraison from './pages/PlanificationLivraison'
 import Facture from './pages/Facture'
 import Facturation from './pages/Facturation'
+import Nuanciers from './pages/Nuanciers'
 import './App.css'
 
 const STORE_LOGOS = { dazzuro: logoDazzuro, homesweet: logoHomesweet }
@@ -40,6 +41,7 @@ const MODULES = [
   { to: '/rapports', label: 'Rapports', icon: '📊' },
   { to: '/rentabilite', label: 'Rentabilité', icon: '📈' },
   { to: '/facturation', label: 'Facturation', icon: '📄' },
+  { to: '/nuanciers', label: 'Nuanciers', icon: '🎨' },
 ]
 
 function Shell() {
@@ -356,6 +358,7 @@ export default function App() {
           <Route path="rapports" element={<Rapports />} />
           <Route path="rentabilite" element={<Rentabilite />} />
           <Route path="facturation" element={<Facturation />} />
+          <Route path="nuanciers" element={<Nuanciers />} />
           <Route path="*" element={<Navigate to="/commandes" replace />} />
         </Route>
       </Routes>

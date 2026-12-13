@@ -1,6 +1,9 @@
 {
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
@@ -11,6 +14,12 @@
           "value": "frame-ancestors 'self' https://dazzuro.com https://www.dazzuro.com https://home-sweet.be https://www.home-sweet.be https://*.myshopify.com https://*.shopifypreview.com"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/notifications?vue=nuanciers&run=cron",
+      "schedule": "0 8 * * *"
     }
   ]
 }
