@@ -131,7 +131,7 @@ function renderEmail({ firstName, orderName, zoneName, slotDate, url }) {
         </table>
         <p style="margin:0 0 14px;color:#4a4a4f;font-size:13px;line-height:1.5;">
           Une question ? Écrivez-nous à
-          <a href="mailto:contact@dazzuro.com" style="color:#1c1a17;">contact@dazzuro.com</a>,
+          <a href="mailto:commandes@dazzuro.com" style="color:#1c1a17;">commandes@dazzuro.com</a>,
           nous sommes là pour vous aider.
         </p>
         <p style="margin:0;color:#8a8a8e;font-size:12px;line-height:1.5;">

@@ -41,7 +41,7 @@ const MF_NS = 'hub'
 const MF_KEY = 'nuancier_rappels'
 
 const FROM = process.env.EMAIL_FROM || 'Dazzuro <livraison@send.home-sweet.be>'
-const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'contact@dazzuro.com'
+const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'commandes@dazzuro.com'
 const SUPPORT_PHONE = (process.env.SUPPORT_PHONE || '+32 71 18 88 63').trim()
 const ADRESSE_RETOUR = [
   'SILK ROAD INVEST',

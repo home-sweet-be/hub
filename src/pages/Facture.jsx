@@ -12,7 +12,7 @@ const SELLER_DAZZURO = {
   address: ['54 Rue du Bon Pasteur Box A01', '1140 Evere', 'Belgique'],
   company: '1003.835.578',
   vat: 'BE1003835578',
-  email: 'contact@dazzuro.com',
+  email: 'commandes@dazzuro.com',
   site: 'dazzuro.com',
 }
 

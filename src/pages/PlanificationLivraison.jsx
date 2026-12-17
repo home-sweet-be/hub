@@ -292,7 +292,7 @@ export default function PlanificationLivraison() {
           not_ready:
             "Cette commande n'est pas encore prête à être livrée. Vous recevrez un nouvel e-mail dès qu'elle le sera.",
           no_zone:
-            "Impossible de déterminer la zone de livraison pour cette commande. Contactez-nous à contact@dazzuro.com.",
+            "Impossible de déterminer la zone de livraison pour cette commande. Contactez-nous à commandes@dazzuro.com.",
           missing_fields: 'Merci de remplir les deux champs.',
         }
         // eslint-disable-next-line no-console
@@ -547,7 +547,7 @@ export default function PlanificationLivraison() {
             </form>
             <p className="plani__help">
               Besoin d'aide ? Écrivez-nous à{' '}
-              <a href="mailto:contact@dazzuro.com">contact@dazzuro.com</a>.
+              <a href="mailto:commandes@dazzuro.com">commandes@dazzuro.com</a>.
             </p>
           </section>
         )}
@@ -908,7 +908,7 @@ export default function PlanificationLivraison() {
                 <div className="plani__no-slots-sub">
                   De nouveaux créneaux sont ajoutés chaque semaine — reviens
                   bientôt ou écris-nous à{' '}
-                  <a href="mailto:contact@dazzuro.com">contact@dazzuro.com</a>.
+                  <a href="mailto:commandes@dazzuro.com">commandes@dazzuro.com</a>.
                 </div>
               </div>
             )}
@@ -1111,7 +1111,7 @@ export default function PlanificationLivraison() {
               <p>
                 Pour toute demande de modification ou d'annulation, écrivez-nous
                 à{' '}
-                <a href="mailto:contact@dazzuro.com">contact@dazzuro.com</a>{' '}
+                <a href="mailto:commandes@dazzuro.com">commandes@dazzuro.com</a>{' '}
                 ou contactez-nous par téléphone.
               </p>
             </div>
@@ -1173,7 +1173,7 @@ export default function PlanificationLivraison() {
             <p className="plani__help">
               Un e-mail de confirmation va vous être envoyé. Pour toute
               question, écrivez-nous à{' '}
-              <a href="mailto:contact@dazzuro.com">contact@dazzuro.com</a>.
+              <a href="mailto:commandes@dazzuro.com">commandes@dazzuro.com</a>.
             </p>
             <a
               className="plani__account-link"
