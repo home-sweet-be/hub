@@ -7,7 +7,7 @@ import { Resend } from 'resend'
 
 const FROM = process.env.EMAIL_FROM || 'Dazzuro <livraison@send.home-sweet.be>'
 // Accepte plusieurs destinataires séparés par des virgules.
-const NOTIFY_TO = (process.env.BOOKING_NOTIFY_TO || 'direction@home-sweet.be')
+const NOTIFY_TO = (process.env.BOOKING_NOTIFY_TO || 'direction@dazzuro.com')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean)
